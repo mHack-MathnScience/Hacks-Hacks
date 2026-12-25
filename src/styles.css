@@ -47,6 +47,15 @@
   --radius-2xl: 2rem;
 
   --shadow-card: 0 1px 0 rgb(27 25 21 / 0.04), 0 8px 24px -18px rgb(27 25 21 / 0.28);
+
+  --color-void: #07090c;
+  --color-panel: #12161c;
+  --color-panel-2: #1a2028;
+  --color-star: #e8edf2;
+  --color-mist: #8b97a6;
+  --color-tide: #3d9b8f;
+  --color-void-line: #2a323c;
+  --shadow-panel: 0 12px 40px -24px rgb(0 0 0 / 0.7);
 }
 
 @layer base {
@@ -130,4 +139,13 @@
 
 .buzzer-ping {
   animation: buzzer-ping 0.55s ease-in-out infinite;
+}
+
+.worldloom {
+  font-family: var(--font-sans);
+}
+
+.worldloom h1,
+.worldloom h2 {
+  font-family: var(--font-display);
 }
