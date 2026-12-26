@@ -257,7 +257,6 @@ export function GameApp() {
           view.yaw += dt * 0.12;
         }
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawGlobe(ctx, world, view, canvas.width / dpr, canvas.height / dpr);
       }
       raf = requestAnimationFrame(loop);

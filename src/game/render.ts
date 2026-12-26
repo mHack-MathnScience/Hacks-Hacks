@@ -145,9 +145,16 @@ export function drawGlobe(
   ctx: CanvasRenderingContext2D,
   planet: Planet,
   view: GlobeView,
-  width: number,
-  height: number,
+  cssWidth: number,
+  cssHeight: number,
 ): void {
+  const canvas = ctx.canvas;
+  const width = canvas.width;
+  const height = canvas.height;
+  const scale = cssWidth > 0 ? width / cssWidth : 1;
+
+  // putImageData ignores the current transform, so paint in buffer pixels.
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = "#07090c";
   ctx.fillRect(0, 0, width, height);
@@ -161,7 +168,7 @@ export function drawGlobe(
     const sy = starRng(i + 40) * height;
     const a = 0.25 + starRng(i + 80) * 0.55;
     ctx.fillStyle = `rgba(232,237,242,${a})`;
-    ctx.fillRect(sx, sy, 1.2, 1.2);
+    ctx.fillRect(sx, sy, 1.2 * scale, 1.2 * scale);
   }
 
   const radius = Math.min(width, height) * 0.38;
@@ -172,10 +179,10 @@ export function drawGlobe(
   const sunYaw = view.yaw + view.time * 0.08;
   const sun: [number, number, number] = [Math.cos(sunYaw) * 0.72, 0.28, Math.sin(sunYaw) * 0.72];
 
-  const x0 = Math.max(0, Math.floor(cx - radius - 2));
-  const x1 = Math.min(width - 1, Math.ceil(cx + radius + 2));
-  const y0 = Math.max(0, Math.floor(cy - radius - 2));
-  const y1 = Math.min(height - 1, Math.ceil(cy + radius + 2));
+  const x0 = Math.max(0, Math.floor(cx - radius - 2 * scale));
+  const x1 = Math.min(width - 1, Math.ceil(cx + radius + 2 * scale));
+  const y0 = Math.max(0, Math.floor(cy - radius - 2 * scale));
+  const y1 = Math.min(height - 1, Math.ceil(cy + radius + 2 * scale));
 
   for (let py = y0; py <= y1; py++) {
     for (let px = x0; px <= x1; px++) {
@@ -211,17 +218,18 @@ export function drawGlobe(
   ctx.putImageData(img, 0, 0);
 
   ctx.beginPath();
-  ctx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
+  ctx.arc(cx, cy, radius + 7 * scale, 0, Math.PI * 2);
   ctx.strokeStyle = "rgba(90, 150, 156, 0.28)";
-  ctx.lineWidth = 10;
+  ctx.lineWidth = 10 * scale;
   ctx.stroke();
 
   if (view.hoverLat != null && view.hoverLon != null) {
-    drawBrush(ctx, planet, view, cx, cy, radius);
+    drawBrush(ctx, planet, view, cx, cy, radius, scale);
   }
 
   void GRID_W;
   void GRID_H;
+  void cssHeight;
 }
 
 function project(
@@ -245,6 +253,7 @@ function drawBrush(
   cx: number,
   cy: number,
   radius: number,
+  scale: number,
 ): void {
   const lat = view.hoverLat!;
   const lon = view.hoverLon!;
@@ -267,7 +276,7 @@ function drawBrush(
     } else ctx.lineTo(sx, sy);
   }
   ctx.strokeStyle = "rgba(232, 237, 242, 0.7)";
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.5 * scale;
   ctx.stroke();
   void planet;
 }
